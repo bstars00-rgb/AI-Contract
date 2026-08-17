@@ -217,12 +217,20 @@
       '<span class="chip-row">' + chips + "</span></div></div>";
   }
 
-  /* ── 이번 주 조치 ─────────────────────────────────── */
-  put("actions", D.actions.map(function (a, i) {
-    return "<li><span class=\"n\">" + String(i + 1).padStart(2, "0") + "</span><span>" +
-      "<strong>" + esc(a.title) + "</strong> — " + esc(a.detail) +
-      '<span class="when">' + esc(a.when) + "</span></span></li>";
-  }).join(""));
+  /* ── 이번 주 조치 (탭마다 해당 항목만) ────────────── */
+  function mountActions(suffix, tab) {
+    put("actions-" + suffix, D.actions
+      .filter(function (a) { return inTab(a, tab); })
+      .map(function (a, i) {
+        return "<li><span class=\"n\">" + String(i + 1).padStart(2, "0") + "</span><span>" +
+          "<strong>" + esc(a.title) + "</strong>" +
+          (a.kind === "both" ? ' <span class="tier tier-T2">계약·SLA</span>' : "") +
+          " — " + esc(a.detail) +
+          '<span class="when">' + esc(a.when) + "</span></span></li>";
+      }).join(""));
+  }
+  mountActions("contract", "contract");
+  mountActions("sla", "sla");
 
   /* ── 표준 포지션 매트릭스 ─────────────────────────── */
   put("pos-head",

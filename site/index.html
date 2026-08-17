@@ -668,10 +668,10 @@
 
     <div class="card">
       <div class="card-head">
-        <h2>이번 주 조치</h2>
+        <h2>이번 주 조치 — 계약</h2>
         <span class="note">우선순위 순</span>
       </div>
-      <ol class="todo" id="actions"></ol>
+      <ol class="todo" id="actions-contract"></ol>
     </div>
   </section>
 
@@ -753,17 +753,25 @@
 
     <div class="card">
       <div class="card-head">
-        <h2>SLA 기준선</h2>
-        <span class="note">역제시용 당사 기준값</span>
+        <h2>이번 주 조치 — SLA</h2>
+        <span class="note">우선순위 순</span>
       </div>
-      <div class="tbl-scroll">
-        <table>
-          <thead>
-            <tr><th scope="col">티어</th><th scope="col">항목</th><th scope="col">기준값</th></tr>
-          </thead>
-          <tbody id="slabase-body"></tbody>
-        </table>
-      </div>
+      <ol class="todo" id="actions-sla"></ol>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>SLA 기준선</h2>
+      <span class="note">역제시용 당사 기준값 · 상대 SLA는 이 표와 대조해 편차만 기록한다</span>
+    </div>
+    <div class="tbl-scroll">
+      <table>
+        <thead>
+          <tr><th scope="col">티어</th><th scope="col">항목</th><th scope="col">기준값</th></tr>
+        </thead>
+        <tbody id="slabase-body"></tbody>
+      </table>
     </div>
   </section>
 

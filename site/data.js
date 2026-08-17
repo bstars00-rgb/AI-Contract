@@ -150,9 +150,9 @@ window.DASHBOARD_DATA = window.DASHBOARD_DATA || {
   /* ── 이번 주 조치 ── */
   actions: [
     { title: "Channel B 보증금 방향 확정", detail: "대표 승인(상대→당사 예치)과 계약서(당사→상대 여신)가 반대. 서명 전 정리.", when: "담당 GSM Lead · 회신 대기" },
-    { title: "기준선 결정 3건 확정",       detail: "실패율 SLA 처리 · 24/7 티어 · 책임한도 하한. 확정 전까지 기준선 v1은 초안.", when: "담당 GSM Lead · 대표 결재" },
+    { kind: "both", title: "기준선 결정 3건 확정", detail: "실패율 SLA 처리 · 24/7 티어 · 책임한도 하한. 확정 전까지 기준선 v1은 초안.", when: "담당 GSM Lead · 대표 결재" },
     { title: "Channel A 연동 방향 확정",   detail: "당사 Open API vs 상대 API. 계약 문안보다 선결.", when: "담당 Dev Lead · Account Mgr" },
-    { title: "Channel C 24/7 대응안",      detail: "지원시간 유지 + 야간 온콜 유상 옵션 제시 또는 net rate 반영.", when: "담당 GSM · SCM 협의" },
+    { kind: "sla", title: "Channel C 24/7 대응안", detail: "지원시간 유지 + 야간 온콜 유상 옵션 제시 또는 net rate 반영.", when: "담당 GSM · SCM 협의" },
     { title: "부속합의서 미회수분 리마인드", detail: "발송추적 시트 기준 회수율 점검.", when: "담당 GSM" }
   ],
 
