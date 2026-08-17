@@ -1,0 +1,1216 @@
+<title>계약·SLA 점검 현황판</title>
+
+<style>
+  :root {
+    color-scheme: light;
+    --ground:      #f2f5f4;
+    --surface:     #fbfcfc;
+    --surface-2:   #f6f9f8;
+    --ink:         #101a19;
+    --ink-2:       #4c5a58;
+    --ink-3:       #7e8c8a;
+    --rule:        #dbe3e1;
+    --rule-soft:   #e9efed;
+    --accent:      #0d5f59;
+    --accent-soft: #e0edeb;
+    --shadow:      0 1px 2px rgba(16,26,25,.05), 0 1px 12px rgba(16,26,25,.04);
+
+    /* 상태색 — 두 테마 공통 */
+    --crit:    #d03b3b;
+    --serious: #ec835a;
+    --warn:    #fab219;
+    --good:    #0ca30c;
+
+    --crit-bg:    rgba(208,59,59,.10);
+    --serious-bg: rgba(236,131,90,.15);
+    --warn-bg:    rgba(250,178,25,.18);
+    --good-bg:    rgba(12,163,12,.10);
+    --idle-bg:    rgba(126,140,138,.13);
+
+    --font-sans: system-ui, -apple-system, "Segoe UI", "Malgun Gothic",
+                 "Apple SD Gothic Neo", Pretendard, sans-serif;
+    --font-mono: ui-monospace, "Cascadia Mono", "Consolas", "SFMono-Regular",
+                 "Menlo", monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --ground:      #0a0e0d;
+      --surface:     #131918;
+      --surface-2:   #171f1e;
+      --ink:         #eef3f2;
+      --ink-2:       #a4b3b0;
+      --ink-3:       #75837f;
+      --rule:        #263130;
+      --rule-soft:   #1d2625;
+      --accent:      #5cbcb1;
+      --accent-soft: #11302d;
+      --shadow:      0 1px 2px rgba(0,0,0,.4), 0 1px 12px rgba(0,0,0,.25);
+
+      --crit-bg:    rgba(208,59,59,.20);
+      --serious-bg: rgba(236,131,90,.20);
+      --warn-bg:    rgba(250,178,25,.20);
+      --good-bg:    rgba(12,163,12,.20);
+      --idle-bg:    rgba(164,179,176,.14);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --ground:      #0a0e0d;
+    --surface:     #131918;
+    --surface-2:   #171f1e;
+    --ink:         #eef3f2;
+    --ink-2:       #a4b3b0;
+    --ink-3:       #75837f;
+    --rule:        #263130;
+    --rule-soft:   #1d2625;
+    --accent:      #5cbcb1;
+    --accent-soft: #11302d;
+    --shadow:      0 1px 2px rgba(0,0,0,.4), 0 1px 12px rgba(0,0,0,.25);
+
+    --crit-bg:    rgba(208,59,59,.20);
+    --serious-bg: rgba(236,131,90,.20);
+    --warn-bg:    rgba(250,178,25,.20);
+    --good-bg:    rgba(12,163,12,.20);
+    --idle-bg:    rgba(164,179,176,.14);
+  }
+
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 32px 24px 72px;
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+  }
+
+  /* ── 공통 조각 ───────────────────────────────── */
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .num { font-variant-numeric: tabular-nums; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    box-shadow: var(--shadow);
+  }
+
+  .card-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: 16px 18px 14px;
+    border-bottom: 1px solid var(--rule-soft);
+  }
+  .card-head h2 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 650;
+    letter-spacing: -.01em;
+  }
+  .card-head .note { font-size: 12px; color: var(--ink-3); }
+
+  /* ── 샘플 데이터 고지 ────────────────────────── */
+  .sample {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 10px 14px;
+    background: var(--accent-soft);
+    border: 1px dashed var(--accent);
+    border-radius: 5px;
+    font-size: 12.5px;
+    color: var(--ink-2);
+  }
+  .sample b {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  /* ── 헤더 ───────────────────────────────────── */
+  .masthead {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+    padding-bottom: 18px;
+    border-bottom: 2px solid var(--ink);
+  }
+  .masthead h1 {
+    margin: 6px 0 0;
+    font-size: 30px;
+    font-weight: 680;
+    letter-spacing: -.03em;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+  .masthead .sub {
+    margin: 6px 0 0;
+    font-size: 13px;
+    color: var(--ink-2);
+    max-width: 62ch;
+  }
+  .meta-block { display: flex; gap: 26px; flex-wrap: wrap; }
+  .meta-item { display: flex; flex-direction: column; gap: 2px; }
+  .meta-item .v {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+
+  .proto-tag {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border: 1px solid var(--accent);
+    border-radius: 3px;
+    padding: 2px 7px;
+  }
+
+  /* ── 게이트 배너 ─────────────────────────────── */
+  .gate {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: 15px 18px;
+    background: var(--crit-bg);
+    border: 1px solid var(--crit);
+    border-left-width: 4px;
+    border-radius: 5px;
+  }
+  .gate .icon {
+    flex: none;
+    width: 22px; height: 22px;
+    display: grid; place-items: center;
+    border-radius: 50%;
+    background: var(--crit);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .gate .txt { flex: 1 1 340px; font-size: 14px; }
+  .gate .txt strong { font-weight: 650; }
+  .gate .who {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--ink-2);
+  }
+
+  /* ── 스탯 타일 ──────────────────────────────── */
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 14px;
+  }
+  .tile {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    padding: 15px 16px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    box-shadow: var(--shadow);
+  }
+  .tile .label { font-size: 12px; color: var(--ink-2); letter-spacing: .01em; }
+  .tile .value {
+    font-size: 34px;
+    font-weight: 660;
+    letter-spacing: -.035em;
+    line-height: 1.05;
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+  }
+  .tile .value .unit {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink-3);
+    letter-spacing: 0;
+  }
+  .tile .foot { font-size: 12px; color: var(--ink-3); }
+  .tile .foot .dot { margin-right: 5px; }
+
+  .dot {
+    display: inline-block;
+    width: 8px; height: 8px;
+    border-radius: 2px;
+    vertical-align: baseline;
+  }
+  .d-crit    { background: var(--crit); }
+  .d-serious { background: var(--serious); }
+  .d-warn    { background: var(--warn); }
+  .d-good    { background: var(--good); }
+
+  /* 등급 칩 — 색 + 라벨 항상 동반 */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--ink);
+    padding: 2px 7px 2px 6px;
+    border-radius: 3px;
+    white-space: nowrap;
+  }
+  .chip-crit { background: var(--crit-bg); }
+  .chip-high { background: var(--serious-bg); }
+  .chip-med  { background: var(--warn-bg); }
+  .chip-done { background: var(--good-bg); }
+  .chip-idle { background: var(--idle-bg); color: var(--ink-2); }
+
+  /* ── 2단 레이아웃 ───────────────────────────── */
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 900px) {
+    .split { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  /* ── 파이프라인 ─────────────────────────────── */
+  .pipe { display: flex; flex-direction: column; }
+  .pipe-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px 16px;
+    align-items: start;
+    padding: 14px 18px 14px 15px;
+    border-left: 3px solid transparent;
+    border-bottom: 1px solid var(--rule-soft);
+    transition: background .12s ease;
+  }
+  .pipe-row:last-child { border-bottom: none; }
+  .pipe-row:hover { background: var(--surface-2); }
+  .s-crit { border-left-color: var(--crit); }
+  .s-warn { border-left-color: var(--warn); }
+  .s-good { border-left-color: var(--good); }
+
+  .pipe-name {
+    font-size: 15px;
+    font-weight: 620;
+    letter-spacing: -.01em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .pipe-name .role {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 400;
+    letter-spacing: .05em;
+    color: var(--ink-3);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    padding: 1px 5px;
+  }
+  .pipe-sub { font-size: 12.5px; color: var(--ink-2); margin-top: 3px; }
+  .pipe-meta {
+    display: flex;
+    gap: 14px;
+    margin-top: 6px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-3);
+    flex-wrap: wrap;
+  }
+  .pipe-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+  }
+  .pipe-stage { font-size: 12px; font-weight: 560; white-space: nowrap; }
+  .chip-row { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+
+  /* ── 조치 목록 ──────────────────────────────── */
+  .todo { list-style: none; margin: 0; padding: 4px 0; }
+  .todo li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 10px;
+    padding: 11px 18px;
+    border-bottom: 1px solid var(--rule-soft);
+    font-size: 13.5px;
+  }
+  .todo li:last-child { border-bottom: none; }
+  .todo .n {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-3);
+    padding-top: 3px;
+  }
+  .todo .when {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-3);
+    margin-top: 2px;
+  }
+
+  /* ── 실패율 바 ──────────────────────────────── */
+  .fail { padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+  .fail-track {
+    position: relative;
+    height: 34px;
+    background: var(--surface-2);
+    border: 1px solid var(--rule-soft);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .fail-band {
+    position: absolute;
+    top: 0; bottom: 0;
+    left: 60%;
+    width: 20%;
+    background: var(--crit-bg);
+    border-left: 2px solid var(--crit);
+    border-right: 2px solid var(--crit);
+  }
+  .fail-target {
+    position: absolute;
+    top: -4px; bottom: -4px;
+    left: 10%;
+    width: 2px;
+    background: var(--ink);
+  }
+  .fail-labels {
+    position: relative;
+    height: 18px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-2);
+  }
+  .fail-labels span { position: absolute; white-space: nowrap; }
+  .fail-scale {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--ink-3);
+    border-top: 1px solid var(--rule-soft);
+    padding-top: 4px;
+  }
+  .fail-note { font-size: 13px; color: var(--ink-2); }
+
+  /* ── 테이블 ─────────────────────────────────── */
+  .tbl-scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td {
+    text-align: left;
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--rule-soft);
+    vertical-align: top;
+  }
+  th {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    font-weight: 400;
+    white-space: nowrap;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--rule);
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: var(--surface-2); }
+  .cell-mark { text-align: center; font-size: 13px; white-space: nowrap; }
+  .m-win  { color: var(--good); font-weight: 700; }
+  .m-open { color: var(--serious); font-weight: 700; }
+  .m-give { color: var(--ink-3); font-weight: 700; }
+  .m-na   { color: var(--ink-3); opacity: .55; }
+  .std-pos { font-size: 12px; color: var(--ink-3); }
+
+  /* ── 이슈 목록 + 필터 ───────────────────────── */
+  .filters { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .fbtn {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+    background: transparent;
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    padding: 4px 9px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .fbtn:hover { background: var(--surface-2); color: var(--ink); }
+  .fbtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .fbtn[aria-pressed="true"] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--ground);
+  }
+  .fbtn .ct { opacity: .65; font-variant-numeric: tabular-nums; }
+
+  .issue {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr) auto;
+    gap: 12px;
+    align-items: start;
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--rule-soft);
+  }
+  .issue:last-child { border-bottom: none; }
+  .issue:hover { background: var(--surface-2); }
+  .issue.hide { display: none; }
+  .issue .who {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-2);
+    padding-top: 3px;
+    line-height: 1.4;
+  }
+  .issue .title { font-size: 13.5px; font-weight: 560; letter-spacing: -.005em; }
+  .issue .ask { font-size: 12.5px; color: var(--ink-2); margin-top: 2px; }
+  .issue .ask::before { content: "▶ "; color: var(--accent); }
+  @media (max-width: 640px) {
+    .issue { grid-template-columns: minmax(0, 1fr); }
+    .pipe-row { grid-template-columns: minmax(0, 1fr); }
+    .pipe-right { align-items: flex-start; }
+    .chip-row { justify-content: flex-start; }
+  }
+
+  .empty { padding: 22px 18px; font-size: 13px; color: var(--ink-3); }
+
+  /* ── 범례 · 푸터 ────────────────────────────── */
+  .legend {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    font-size: 11.5px;
+    color: var(--ink-3);
+    padding: 11px 18px;
+    border-top: 1px solid var(--rule-soft);
+  }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+
+  footer {
+    border-top: 1px solid var(--rule);
+    padding-top: 16px;
+    font-size: 12px;
+    color: var(--ink-3);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  footer strong { color: var(--ink-2); font-weight: 560; }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+
+<div class="wrap">
+
+  <!-- ══ 헤더 ══════════════════════════════════ -->
+  <header class="masthead">
+    <div>
+      <span class="proto-tag">Prototype</span>
+      <h1>계약·SLA 점검 현황판</h1>
+      <p class="sub">
+        셀링계약 및 SLA의 조항별 점검 상태. 등급·서명 게이트·표준 포지션 관철 여부를 한 화면에서 확인한다.
+      </p>
+    </div>
+    <div class="meta-block">
+      <div class="meta-item">
+        <span class="eyebrow">기준일</span>
+        <span class="v">2026-08-17</span>
+      </div>
+      <div class="meta-item">
+        <span class="eyebrow">판정 기준</span>
+        <span class="v">표준계약 v9</span>
+      </div>
+      <div class="meta-item">
+        <span class="eyebrow">검토 소관</span>
+        <span class="v">GSM</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="sample">
+    <b>Sample Data</b>
+    <span>공개 배포용 데모입니다. 채널명·금액·수치·담당자는 모두 가상값이며 실제 계약 정보가 아닙니다.</span>
+  </div>
+
+  <!-- ══ 게이트 배너 ═══════════════════════════ -->
+  <div class="gate">
+    <span class="icon" aria-hidden="true">!</span>
+    <span class="txt">
+      <strong>서명 게이트 3건 발동</strong> — Channel A · Channel B · Channel C.
+      CRITICAL 미반영 상태로, 관철 전까지 서명 보류.
+    </span>
+    <span class="who">미해결 CRITICAL 10건</span>
+  </div>
+
+  <!-- ══ 스탯 타일 ═════════════════════════════ -->
+  <section class="tiles">
+    <div class="tile">
+      <span class="label">진행 중 계약 검토</span>
+      <span class="value num">3<span class="unit">건 / 총 4건</span></span>
+      <span class="foot"><span class="dot d-good"></span>Channel D 1건 체결 완료</span>
+    </div>
+    <div class="tile">
+      <span class="label">미해결 CRITICAL</span>
+      <span class="value num">10</span>
+      <span class="foot"><span class="dot d-crit"></span>A 6 · B 2 · C 1 · 전사 1</span>
+    </div>
+    <div class="tile">
+      <span class="label">발송한 수정요청</span>
+      <span class="value num">13<span class="unit">개항</span></span>
+      <span class="foot"><span class="dot d-serious"></span>B 7 · A 6 회신 대기</span>
+    </div>
+    <div class="tile">
+      <span class="label">부속합의서 제1호 회수</span>
+      <span class="value num">진행중</span>
+      <span class="foot"><span class="dot d-warn"></span>공용본 일괄발송 2026-07-30</span>
+    </div>
+  </section>
+
+  <!-- ══ 파이프라인 + 조치 ═════════════════════ -->
+  <section class="split">
+
+    <div class="card">
+      <div class="card-head">
+        <h2>계약 파이프라인</h2>
+        <span class="note">좌측 색띠 = 최고 미해결 등급</span>
+      </div>
+      <div class="pipe">
+
+        <div class="pipe-row s-crit">
+          <div>
+            <div class="pipe-name">Channel A <span class="role">당사 = Partner / 공급자</span></div>
+            <div class="pipe-sub">동남아 OTA 셀링계약. 연동 방향(당사 Open API ↔ 상대 API) 확정이 선결 과제.</div>
+            <div class="pipe-meta">
+              <span>소관 SCM Lead · Account Mgr</span>
+              <span>개발 Dev Lead</span>
+              <span>검토 2026-08-13</span>
+            </div>
+          </div>
+          <div class="pipe-right">
+            <span class="pipe-stage">수정요청 대기 · 서명 보류</span>
+            <span class="chip-row">
+              <span class="chip chip-crit"><span class="dot d-crit"></span>Critical 6</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="pipe-row s-crit">
+          <div>
+            <div class="pipe-name">Channel B <span class="role">당사 = Supplier</span></div>
+            <div class="pipe-sub">중동 소재 Agent. 대표 승인 상업조건과 계약서 방향이 반대 — 최우선 이슈.</div>
+            <div class="pipe-meta">
+              <span>소관 GSM Lead</span>
+              <span>수정요청 발송 2026-08-17</span>
+            </div>
+          </div>
+          <div class="pipe-right">
+            <span class="pipe-stage">수정요청 발송 · 회신 대기</span>
+            <span class="chip-row">
+              <span class="chip chip-crit"><span class="dot d-crit"></span>Critical 2</span>
+              <span class="chip chip-high"><span class="dot d-serious"></span>High 4</span>
+              <span class="chip chip-med"><span class="dot d-warn"></span>Med 2</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="pipe-row s-crit">
+          <div>
+            <div class="pipe-name">Channel C <span class="role">지위 확정 필요</span></div>
+            <div class="pipe-sub">글로벌 홀세일러. 24/7 필수 요구가 당사 지원시간(16h)과 정면 충돌. SLA↔계약 충돌 시 SLA 우선 조항 = 문서 우선순위 역전.</div>
+            <div class="pipe-meta">
+              <span>Integration Fee USD 40,000</span>
+              <span>협상 2026-08</span>
+            </div>
+          </div>
+          <div class="pipe-right">
+            <span class="pipe-stage">조건 협의 중</span>
+            <span class="chip-row">
+              <span class="chip chip-crit"><span class="dot d-crit"></span>Critical 1</span>
+              <span class="chip chip-high"><span class="dot d-serious"></span>High 2</span>
+              <span class="chip chip-med"><span class="dot d-warn"></span>Med 1</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="pipe-row s-good">
+          <div>
+            <div class="pipe-name">Channel D <span class="role">당사 = Supplier</span></div>
+            <div class="pipe-sub">오버부킹 책임 = 호텔 부담, 당사 첫날 1박 상한. 준거법 상대국법, 정산 현지통화·격주.</div>
+            <div class="pipe-meta">
+              <span>확정 2026-07-03</span>
+              <span>오버부킹 상한 선례</span>
+            </div>
+          </div>
+          <div class="pipe-right">
+            <span class="pipe-stage">체결 완료</span>
+            <span class="chip-row">
+              <span class="chip chip-done"><span class="dot d-good"></span>Clear</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="pipe-row s-warn">
+          <div>
+            <div class="pipe-name">부속합의서 제1호 <span class="role">재판매책임 · 소급용</span></div>
+            <div class="pipe-sub">v9 이전 기존계약 소급 적용. 공용본(Party B 공란) 일괄발송. 파일럿 채널 이의 3건 수용 반영.</div>
+            <div class="pipe-meta">
+              <span>EN · KR · JP · VN</span>
+              <span>발송 2026-07-30</span>
+            </div>
+          </div>
+          <div class="pipe-right">
+            <span class="pipe-stage">회수 진행 중</span>
+            <span class="chip-row">
+              <span class="chip chip-idle"><span class="dot d-warn"></span>서명 회수 대기</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="pipe-row s-good">
+          <div>
+            <div class="pipe-name">표준계약 v9 <span class="role">당사 발행 표준</span></div>
+            <div class="pipe-sub">14개 조항 · 3개 언어. 이 판이 모든 점검의 정답지가 된다.</div>
+            <div class="pipe-meta">
+              <span>확정 2026-07-15</span>
+              <span>LoL max(USD 30k, 직전12개월 순수익)</span>
+            </div>
+          </div>
+          <div class="pipe-right">
+            <span class="pipe-stage">확정 · 배포</span>
+            <span class="chip-row">
+              <span class="chip chip-done"><span class="dot d-good"></span>SSOT</span>
+            </span>
+          </div>
+        </div>
+
+      </div>
+      <div class="legend">
+        <span><span class="dot d-crit"></span>CRITICAL — 서명 전 관철 필수</span>
+        <span><span class="dot d-serious"></span>HIGH — 협상 필수</span>
+        <span><span class="dot d-warn"></span>MEDIUM — 보완 권고</span>
+        <span><span class="dot d-good"></span>클리어</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>이번 주 조치</h2>
+        <span class="note">우선순위 순</span>
+      </div>
+      <ol class="todo">
+        <li>
+          <span class="n">01</span>
+          <span>
+            <strong>Channel B 보증금 방향 확정</strong> — 대표 승인(상대→당사 예치)과 계약서(당사→상대 여신)가 반대. 서명 전 정리.
+            <span class="when">담당 GSM Lead · 회신 대기</span>
+          </span>
+        </li>
+        <li>
+          <span class="n">02</span>
+          <span>
+            <strong>실패율 약정 재검토</strong> — Channel B에서 수용했으나 실측치가 상한을 크게 초과. 서명 시 즉시 위반.
+            <span class="when">담당 OP · 내부 기준과 충돌</span>
+          </span>
+        </li>
+        <li>
+          <span class="n">03</span>
+          <span>
+            <strong>Channel A 연동 방향 확정</strong> — 당사 Open API vs 상대 API. 계약 문안보다 선결.
+            <span class="when">담당 Dev Lead · Account Mgr</span>
+          </span>
+        </li>
+        <li>
+          <span class="n">04</span>
+          <span>
+            <strong>Channel C 24/7 대응안</strong> — 지원시간 16h 유지 + 야간 온콜 제시 또는 요금 반영.
+            <span class="when">담당 GSM · SCM 협의</span>
+          </span>
+        </li>
+        <li>
+          <span class="n">05</span>
+          <span>
+            <strong>부속합의서 미회수분 리마인드</strong> — 발송추적 시트 기준 회수율 점검.
+            <span class="when">담당 GSM</span>
+          </span>
+        </li>
+      </ol>
+    </div>
+
+  </section>
+
+  <!-- ══ 표준 포지션 매트릭스 ══════════════════ -->
+  <section class="card">
+    <div class="card-head">
+      <h2>표준 포지션 관철 현황</h2>
+      <span class="note">
+        <span class="m-win">●</span> 관철 &nbsp;
+        <span class="m-open">◐</span> 요구 중 &nbsp;
+        <span class="m-give">○</span> 양보 &nbsp;
+        <span class="m-na">–</span> 미확인
+      </span>
+    </div>
+    <div class="tbl-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">영역</th>
+            <th scope="col">당사 표준 포지션 (v9)</th>
+            <th scope="col">Ch. A</th>
+            <th scope="col">Ch. B</th>
+            <th scope="col">Ch. C</th>
+            <th scope="col">Ch. D</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>책임 한도</td>
+            <td class="std-pos">max(USD 30,000, 직전 12개월 순수익) · 상호 적용</td>
+            <td class="cell-mark m-open">◐</td>
+            <td class="cell-mark m-open">◐</td>
+            <td class="cell-mark m-na">–</td>
+            <td class="cell-mark m-na">–</td>
+          </tr>
+          <tr>
+            <td>제3자 재유통</td>
+            <td class="std-pos">경쟁 대형 OTA 배제 · CUG 한정 · 책임 = 상대 귀속</td>
+            <td class="cell-mark m-open">◐</td>
+            <td class="cell-mark m-open">◐</td>
+            <td class="cell-mark m-na">–</td>
+            <td class="cell-mark m-na">–</td>
+          </tr>
+          <tr>
+            <td>오버부킹 배상</td>
+            <td class="std-pos">해당 예약 1박 100% 상한 · 초과분 상호 협의</td>
+            <td class="cell-mark m-na">–</td>
+            <td class="cell-mark m-open">◐</td>
+            <td class="cell-mark m-open">◐</td>
+            <td class="cell-mark m-win">●</td>
+          </tr>
+          <tr>
+            <td>준거법 · 관할</td>
+            <td class="std-pos">싱가포르법 + SIAC (1인 · 영어)</td>
+            <td class="cell-mark m-open">◐</td>
+            <td class="cell-mark m-give">○</td>
+            <td class="cell-mark m-na">–</td>
+            <td class="cell-mark m-give">○</td>
+          </tr>
+          <tr>
+            <td>연체이자</td>
+            <td class="std-pos">월 1% (연 12% 한도) · 일할 + 신규예약 자동정지</td>
+            <td class="cell-mark m-open">◐</td>
+            <td class="cell-mark m-na">–</td>
+            <td class="cell-mark m-na">–</td>
+            <td class="cell-mark m-na">–</td>
+          </tr>
+          <tr>
+            <td>여신 · 보증금</td>
+            <td class="std-pos">상대가 당사에 보증금 예치 · 격주 + 20일 정산</td>
+            <td class="cell-mark m-open">◐</td>
+            <td class="cell-mark m-open">◐</td>
+            <td class="cell-mark m-na">–</td>
+            <td class="cell-mark m-win">●</td>
+          </tr>
+          <tr>
+            <td>SLA 지원시간</td>
+            <td class="std-pos">KST 08:00–24:00 (16h) · 24/7 아님</td>
+            <td class="cell-mark m-na">–</td>
+            <td class="cell-mark m-open">◐</td>
+            <td class="cell-mark m-open">◐</td>
+            <td class="cell-mark m-na">–</td>
+          </tr>
+          <tr>
+            <td>양도</td>
+            <td class="std-pos">상호주의 · 양도 시 신규 계약 체결 (자동승계 불가)</td>
+            <td class="cell-mark m-na">–</td>
+            <td class="cell-mark m-open">◐</td>
+            <td class="cell-mark m-na">–</td>
+            <td class="cell-mark m-na">–</td>
+          </tr>
+          <tr>
+            <td>질병 · 사망 환불</td>
+            <td class="std-pos">호텔이 실제 면책·환불에 동의한 범위 내 + 의사서명 진단서</td>
+            <td class="cell-mark m-na">–</td>
+            <td class="cell-mark m-open">◐</td>
+            <td class="cell-mark m-na">–</td>
+            <td class="cell-mark m-na">–</td>
+          </tr>
+          <tr>
+            <td>오표시가</td>
+            <td class="std-pos">정상가 대비 30% 초과 하향 = 명백한 오기 → 취소 가능</td>
+            <td class="cell-mark m-na">–</td>
+            <td class="cell-mark m-give">○</td>
+            <td class="cell-mark m-na">–</td>
+            <td class="cell-mark m-na">–</td>
+          </tr>
+          <tr>
+            <td>문서 우선순위</td>
+            <td class="std-pos">본계약 → SLA → 여신 → 기타 (v9 제14조)</td>
+            <td class="cell-mark m-na">–</td>
+            <td class="cell-mark m-na">–</td>
+            <td class="cell-mark m-open">◐</td>
+            <td class="cell-mark m-na">–</td>
+          </tr>
+          <tr>
+            <td>예약 실패율 SLA</td>
+            <td class="std-pos">달성 불가 수치 삭제 · 미달 효과 = 개선계획 (즉시해지 X)</td>
+            <td class="cell-mark m-na">–</td>
+            <td class="cell-mark m-give">○</td>
+            <td class="cell-mark m-na">–</td>
+            <td class="cell-mark m-na">–</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="legend">
+      <span>표준 포지션 24개 영역 중 활성 계약에서 판정된 12개만 표시. “미확인”은 원문 미대조 항목.</span>
+    </div>
+  </section>
+
+  <!-- ══ SLA 리스크 ════════════════════════════ -->
+  <section class="split">
+
+    <div class="card">
+      <div class="card-head">
+        <h2>예약 실패율 — 약정 대비 실측</h2>
+        <span class="note">서명 시 즉시 위반 구간</span>
+      </div>
+      <div class="fail">
+        <div class="fail-labels" aria-hidden="true">
+          <span style="left: 0;">약정 상한 3%</span>
+          <span style="left: 52%;">실측 18–24%</span>
+        </div>
+        <div class="fail-track" role="img"
+             aria-label="예약 실패율: 약정 상한 3%에 대해 실측치는 18%에서 24% 구간">
+          <div class="fail-band"></div>
+          <div class="fail-target"></div>
+        </div>
+        <div class="fail-scale">
+          <span>0%</span><span>7.5%</span><span>15%</span><span>22.5%</span><span>30%</span>
+        </div>
+        <p class="fail-note">
+          Channel B 계약에서 <strong>실패예약 상한 3% 수용</strong>으로 기록되어 있으나, 내부 기준은 동일 수치를
+          “달성 불가 → 삭제” 대상으로 지정한다. <strong>두 기준이 정면 충돌하므로 서명 전 어느 쪽으로 통일할지 결정이 필요하다.</strong>
+        </p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>SLA 항목별 격차</h2>
+        <span class="note">상대 표준 vs 당사 실역량</span>
+      </div>
+      <div class="tbl-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">항목</th>
+              <th scope="col">상대 표준</th>
+              <th scope="col">당사 대응</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>전화 응답</td>
+              <td class="std-pos">20초 · 24/7</td>
+              <td class="std-pos">KST 08:00–24:00 (16h)</td>
+            </tr>
+            <tr>
+              <td>부가서비스 회신</td>
+              <td class="std-pos">1h 회신 · 2h 확정 · 24/7</td>
+              <td class="std-pos">지원시간 내 한정</td>
+            </tr>
+            <tr>
+              <td>백오피스 · API</td>
+              <td class="std-pos">24/7 무중단</td>
+              <td class="std-pos">best-efforts (무중단 확약 X)</td>
+            </tr>
+            <tr>
+              <td>인시던트율</td>
+              <td class="std-pos">2% 이하 · 측정법 미정</td>
+              <td class="std-pos">측정방법 · 기준기간 명문화</td>
+            </tr>
+            <tr>
+              <td>대체숙소</td>
+              <td class="std-pos">동급 3곳 · 2km 이내</td>
+              <td class="std-pos">도심/비도심 차등 (비도심 10km)</td>
+            </tr>
+            <tr>
+              <td>요금 비공개</td>
+              <td class="std-pos">호텔에 비공개 계약 강제</td>
+              <td class="std-pos">“합리적 노력” 수준 완화</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ══ 이슈 목록 ═════════════════════════════ -->
+  <section class="card">
+    <div class="card-head">
+      <h2>미해결 이슈</h2>
+      <div class="filters" role="group" aria-label="등급 필터">
+        <button type="button" class="fbtn" data-filter="all" aria-pressed="true">전체 <span class="ct">19</span></button>
+        <button type="button" class="fbtn" data-filter="crit" aria-pressed="false"><span class="dot d-crit"></span>Critical <span class="ct">10</span></button>
+        <button type="button" class="fbtn" data-filter="high" aria-pressed="false"><span class="dot d-serious"></span>High <span class="ct">6</span></button>
+        <button type="button" class="fbtn" data-filter="med" aria-pressed="false"><span class="dot d-warn"></span>Medium <span class="ct">3</span></button>
+      </div>
+    </div>
+    <div id="issue-list">
+
+      <div class="issue" data-sev="crit">
+        <span class="who">전사 · SLA</span>
+        <span>
+          <span class="title">예약 실패율 약정 — 실측치가 상한을 크게 초과</span>
+          <span class="ask">달성 불가 수치 삭제, 또는 측정법·기준기간·미달 효과(개선계획) 명문화</span>
+        </span>
+        <span class="chip chip-crit"><span class="dot d-crit"></span>Critical</span>
+      </div>
+
+      <div class="issue" data-sev="crit">
+        <span class="who">Channel B</span>
+        <span>
+          <span class="title">승인조건과 계약서 방향 반대</span>
+          <span class="ask">대표 승인(상대→당사 보증금 예치) 기준으로 정정. 현행 계약서는 당사→상대 여신으로 역방향</span>
+        </span>
+        <span class="chip chip-crit"><span class="dot d-crit"></span>Critical</span>
+      </div>
+
+      <div class="issue" data-sev="crit">
+        <span class="who">Channel B</span>
+        <span>
+          <span class="title">제3자 재판매 무제한 + 당사 콘텐츠 무상 전세계 라이선스</span>
+          <span class="ask">재판매 책임 상대 100% · 경쟁 대형 OTA 재판매 금지 · 라이선스는 본 계약 이행 목적 한정</span>
+        </span>
+        <span class="chip chip-crit"><span class="dot d-crit"></span>Critical</span>
+      </div>
+
+      <div class="issue" data-sev="crit">
+        <span class="who">Channel A</span>
+        <span>
+          <span class="title">책임한도 — performance bond 미정의</span>
+          <span class="ask">총책임한도 = max(USD 30,000, 직전 12개월 순수익), 상호 적용으로 정의</span>
+        </span>
+        <span class="chip chip-crit"><span class="dot d-crit"></span>Critical</span>
+      </div>
+
+      <div class="issue" data-sev="crit">
+        <span class="who">Channel A</span>
+        <span>
+          <span class="title">제3자 재유통 무제한</span>
+          <span class="ask">경쟁 대형 OTA 및 계열사 배제 · CUG 한정 · 재유통처 리스트 제공 · 책임 = 상대 귀속</span>
+        </span>
+        <span class="chip chip-crit"><span class="dot d-crit"></span>Critical</span>
+      </div>
+
+      <div class="issue" data-sev="crit">
+        <span class="who">Channel A</span>
+        <span>
+          <span class="title">해지 — “합리적 의심” 7일</span>
+          <span class="ask">해지 사유 객관적 요건으로 특정, 시정 기회 부여. 편의해지는 30일 (연체·분쟁 없을 때만)</span>
+        </span>
+        <span class="chip chip-crit"><span class="dot d-crit"></span>Critical</span>
+      </div>
+
+      <div class="issue" data-sev="crit">
+        <span class="who">Channel A</span>
+        <span>
+          <span class="title">여신 현지통화 · 연체이자 조항 없음</span>
+          <span class="ask">월 1% (연 12% 한도) 일할 + 한도초과·연체 시 신규 예약 자동정지 신설. 통화 USD/SGD로 정합</span>
+        </span>
+        <span class="chip chip-crit"><span class="dot d-crit"></span>Critical</span>
+      </div>
+
+      <div class="issue" data-sev="crit">
+        <span class="who">Channel A</span>
+        <span>
+          <span class="title">포괄면책 (무과실 전적책임)</span>
+          <span class="ask">과실 기준으로 교체 — “to the extent caused by its own fault”. 제3자 오류 포함 문구 삭제</span>
+        </span>
+        <span class="chip chip-crit"><span class="dot d-crit"></span>Critical</span>
+      </div>
+
+      <div class="issue" data-sev="crit">
+        <span class="who">Channel A</span>
+        <span>
+          <span class="title">준거법 공란</span>
+          <span class="ask">싱가포르법 + SIAC 중재 (seat 싱가포르 · 중재인 1인 · 영어). 우호협의 30일</span>
+        </span>
+        <span class="chip chip-crit"><span class="dot d-crit"></span>Critical</span>
+      </div>
+
+      <div class="issue" data-sev="crit">
+        <span class="who">Channel C</span>
+        <span>
+          <span class="title">24/7 지원 필수 요구</span>
+          <span class="ask">지원시간 KST 08:00–24:00 (16h)로 한정. 야간 온콜은 별도 요금 조건으로 분리</span>
+        </span>
+        <span class="chip chip-crit"><span class="dot d-crit"></span>Critical</span>
+      </div>
+
+      <div class="issue" data-sev="high">
+        <span class="who">Channel B</span>
+        <span>
+          <span class="title">책임 구조 — 무과실 전적책임</span>
+          <span class="ask">과실 기준 + 협의배상으로 전환. “commercial partners, other third parties” 삭제</span>
+        </span>
+        <span class="chip chip-high"><span class="dot d-serious"></span>High</span>
+      </div>
+
+      <div class="issue" data-sev="high">
+        <span class="who">Channel B</span>
+        <span>
+          <span class="title">오버부킹 배상 전액 · 상한 없음</span>
+          <span class="ask">해당 예약 1박 100% 상한. 발동요건 = SLA 시한 내 대체안 미제시. 자력구제 전 30분 사전통지</span>
+        </span>
+        <span class="chip chip-high"><span class="dot d-serious"></span>High</span>
+      </div>
+
+      <div class="issue" data-sev="high">
+        <span class="who">Channel B</span>
+        <span>
+          <span class="title">지원 24/7 요구</span>
+          <span class="ask">KST 08:00–24:00 (16h)로 한정 — 아시아 인벤토리 전용이므로 커버 가능</span>
+        </span>
+        <span class="chip chip-high"><span class="dot d-serious"></span>High</span>
+      </div>
+
+      <div class="issue" data-sev="high">
+        <span class="who">Channel B</span>
+        <span>
+          <span class="title">정산주기 · 보증금 0</span>
+          <span class="ask">격주 + 20일 정산 · 상대가 당사에 보증금 예치. 결제완료 = Supplier 계좌 입금 시</span>
+        </span>
+        <span class="chip chip-high"><span class="dot d-serious"></span>High</span>
+      </div>
+
+      <div class="issue" data-sev="high">
+        <span class="who">Channel C</span>
+        <span>
+          <span class="title">SLA ↔ Agreement 충돌 시 SLA 우선</span>
+          <span class="ask">문서 우선순위 명시 — 본계약 → SLA → 여신 → 기타. 변경은 양자 서명 수정합의서로만</span>
+        </span>
+        <span class="chip chip-high"><span class="dot d-serious"></span>High</span>
+      </div>
+
+      <div class="issue" data-sev="high">
+        <span class="who">Channel C</span>
+        <span>
+          <span class="title">Integration Fee USD 40,000</span>
+          <span class="ask">부담주체·상한 명시. 직접연동(Open API) 시 미발생 명확화. 미합의분 상대 부담</span>
+        </span>
+        <span class="chip chip-high"><span class="dot d-serious"></span>High</span>
+      </div>
+
+      <div class="issue" data-sev="med">
+        <span class="who">Channel B</span>
+        <span>
+          <span class="title">양도 — 상대만 계열사 자유 양도 (비대칭)</span>
+          <span class="ask">상호주의. 양도 시 적법 절차로 신규 계약 체결, 자동승계 불가</span>
+        </span>
+        <span class="chip chip-med"><span class="dot d-warn"></span>Medium</span>
+      </div>
+
+      <div class="issue" data-sev="med">
+        <span class="who">Channel B</span>
+        <span>
+          <span class="title">질병 · 사망 환불 — 호텔 서면확인만으로 100%</span>
+          <span class="ask">호텔이 실제 면책·환불에 동의한 범위 내로 한정 + 면허 병원 의사 서명 진단서</span>
+        </span>
+        <span class="chip chip-med"><span class="dot d-warn"></span>Medium</span>
+      </div>
+
+      <div class="issue" data-sev="med">
+        <span class="who">Channel C</span>
+        <span>
+          <span class="title">relocation 보상 기준 미정</span>
+          <span class="ask">재배정 동급/상위 + 차액. 현금배상은 1박 100% 상한 (Channel D 선례 = 첫날 1박)</span>
+        </span>
+        <span class="chip chip-med"><span class="dot d-warn"></span>Medium</span>
+      </div>
+
+    </div>
+    <p class="empty" id="issue-empty" hidden>해당 등급의 미해결 이슈가 없습니다.</p>
+  </section>
+
+  <footer>
+    <span><strong>샘플 데이터</strong> — 이 페이지는 대시보드 레이아웃·정보구조 검증용 프로토타입입니다.
+      채널명·금액·수치·담당자는 모두 가상값이며, 실제 계약 조건이나 협상 포지션이 아닙니다.</span>
+    <span>본 검토는 상업·운영 리스크 관점입니다. 최종 법률 검토는 별도 진행이 필요합니다.</span>
+  </footer>
+
+</div>
+
+<script>
+  (function () {
+    var buttons = document.querySelectorAll('.fbtn');
+    var issues = document.querySelectorAll('#issue-list .issue');
+    var empty = document.getElementById('issue-empty');
+
+    function apply(filter) {
+      var shown = 0;
+      issues.forEach(function (el) {
+        var match = filter === 'all' || el.dataset.sev === filter;
+        el.classList.toggle('hide', !match);
+        if (match) shown++;
+      });
+      empty.hidden = shown > 0;
+    }
+
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        buttons.forEach(function (b) {
+          b.setAttribute('aria-pressed', String(b === btn));
+        });
+        apply(btn.dataset.filter);
+      });
+    });
+  })();
+</script>

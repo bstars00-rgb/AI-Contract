@@ -1,0 +1,23 @@
+# ── 원문 계약서·SLA·내부 문서: 절대 커밋하지 않는다 ──────────────
+Document_OMH/
+reports/
+CONTRACT_SLA_REVIEW_KB.md
+
+# 실데이터 대시보드 (site/ 에 배포되는 것은 샘플 데이터 판)
+local/
+
+# Office 문서 및 잠금 임시파일
+*.doc
+*.docx
+*.xls
+*.xlsx
+*.ppt
+*.pptx
+~$*
+
+# OS / 편집기
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/
