@@ -158,7 +158,7 @@ window.DASHBOARD_DATA = window.DASHBOARD_DATA || {
 
   /* ── 미해결 이슈 ── */
   issues: [
-    { sev: "crit", who: "전사 · SLA", t: "예약 실패율 약정 — 실측치가 상한을 크게 초과", ask: "달성 불가 수치 삭제, 또는 측정법·기준기간·미달 효과(개선계획) 명문화" },
+    { kind: "sla", sev: "crit", who: "전사 · SLA", t: "예약 실패율 약정 — 실측치가 상한을 크게 초과", ask: "달성 불가 수치 삭제, 또는 측정법·기준기간·미달 효과(개선계획) 명문화" },
     { sev: "crit", who: "Channel B",  t: "승인조건과 계약서 방향 반대", ask: "대표 승인(상대→당사 보증금 예치) 기준으로 정정. 현행 계약서는 역방향" },
     { sev: "crit", who: "Channel B",  t: "제3자 재판매 무제한 + 당사 콘텐츠 무상 전세계 라이선스", ask: "재판매 책임 상대 100% · 경쟁 대형 OTA 재판매 금지 · 라이선스는 본 계약 이행 목적 한정" },
     { sev: "crit", who: "Channel A",  t: "책임한도 — performance bond 미정의", ask: "총책임한도 = max(USD 30,000, 직전 12개월 순수익), 상호 적용으로 정의" },
@@ -167,15 +167,15 @@ window.DASHBOARD_DATA = window.DASHBOARD_DATA || {
     { sev: "crit", who: "Channel A",  t: "여신 현지통화 · 연체이자 조항 없음", ask: "월 1% (연 12% 한도) 일할 + 연체 시 신규 예약 자동정지 신설. 통화 USD/SGD로 정합" },
     { sev: "crit", who: "Channel A",  t: "포괄면책 (무과실 전적책임)", ask: "과실 기준으로 교체 — “to the extent caused by its own fault”. 제3자 오류 포함 문구 삭제" },
     { sev: "crit", who: "Channel A",  t: "준거법 공란", ask: "준거법·관할 반드시 명시 (T1-5). 기준값은 싱가포르법 + SIAC, 국가는 협상 카드" },
-    { sev: "crit", who: "Channel C",  t: "24/7 지원 필수 요구", ask: "기준 지원시간 유지 시도. 수용 시 야간 온콜 비용을 net rate에 반영 (T2 대가 규칙)" },
+    { kind: "sla", sev: "crit", who: "Channel C",  t: "24/7 지원 필수 요구", ask: "기준 지원시간 유지 시도. 수용 시 야간 온콜 비용을 net rate에 반영 (T2 대가 규칙)" },
     { sev: "high", who: "Channel B",  t: "책임 구조 — 무과실 전적책임", ask: "과실 기준 + 협의배상으로 전환. “commercial partners, other third parties” 삭제" },
-    { sev: "high", who: "Channel B",  t: "오버부킹 배상 전액 · 상한 없음", ask: "해당 예약 1박 100% 상한. 발동요건 = SLA 시한 내 대체안 미제시. 자력구제 전 30분 사전통지" },
-    { sev: "high", who: "Channel B",  t: "지원 24/7 요구", ask: "기준 지원시간으로 한정 — 아시아 인벤토리 전용이므로 커버 가능" },
+    { kind: "both", sev: "high", who: "Channel B",  t: "오버부킹 배상 전액 · 상한 없음", ask: "해당 예약 1박 100% 상한. 발동요건 = SLA 시한 내 대체안 미제시. 자력구제 전 30분 사전통지" },
+    { kind: "sla", sev: "high", who: "Channel B",  t: "지원 24/7 요구", ask: "기준 지원시간으로 한정 — 아시아 인벤토리 전용이므로 커버 가능" },
     { sev: "high", who: "Channel B",  t: "정산주기 · 보증금 0", ask: "격주 + 20일 정산 · 상대가 당사에 보증금 예치. 결제완료 = Supplier 계좌 입금 시" },
-    { sev: "high", who: "Channel C",  t: "SLA ↔ Agreement 충돌 시 SLA 우선", ask: "문서 우선순위 명시 (T1-7) — 본계약 → SLA → 여신 → 기타" },
+    { kind: "both", sev: "high", who: "Channel C",  t: "SLA ↔ Agreement 충돌 시 SLA 우선", ask: "문서 우선순위 명시 (T1-7) — 본계약 → SLA → 여신 → 기타" },
     { sev: "high", who: "Channel C",  t: "Integration Fee USD 40,000", ask: "부담주체·상한 명시. 직접연동(Open API) 시 미발생 명확화. 미합의분 상대 부담" },
     { sev: "med",  who: "Channel B",  t: "양도 — 상대만 계열사 자유 양도 (비대칭)", ask: "상호주의. 양도 시 적법 절차로 신규 계약 체결, 자동승계 불가" },
     { sev: "med",  who: "Channel B",  t: "질병 · 사망 환불 — 호텔 서면확인만으로 100%", ask: "호텔이 실제 면책·환불에 동의한 범위 내로 한정 + 면허 병원 의사 서명 진단서" },
-    { sev: "med",  who: "Channel C",  t: "relocation 보상 기준 미정", ask: "재배정 동급/상위 + 차액. 현금배상은 1박 100% 상한 (Channel D 선례)" }
+    { kind: "sla", sev: "med",  who: "Channel C",  t: "relocation 보상 기준 미정", ask: "재배정 동급/상위 + 차액. 현금배상은 1박 100% 상한 (Channel D 선례)" }
   ]
 };

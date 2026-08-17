@@ -43,17 +43,34 @@
 
   /* ── 집계 ─────────────────────────────────────────── */
   /* 등급 집계는 issues 배열이 기준이다. 계약에 매이지 않는 전사 이슈가
-     있으므로 contracts[].severity 를 더하면 필터 개수와 어긋난다. */
-  var totals = { crit: 0, high: 0, med: 0 };
-  var critByWho = {};
-  D.issues.forEach(function (i) {
-    if (totals[i.sev] !== undefined) { totals[i.sev]++; }
-    if (i.sev === "crit") { critByWho[i.who] = (critByWho[i.who] || 0) + 1; }
-  });
-  var critBreakdown = Object.keys(critByWho)
-    .sort(function (a, b) { return critByWho[b] - critByWho[a]; })
-    .map(function (w) { return esc(w.split(" · ")[0]) + " " + critByWho[w]; })
-    .join(" · ");
+     있으므로 contracts[].severity 를 더하면 필터 개수와 어긋난다.
+
+     kind 로 탭을 가른다: "contract"(기본) | "sla" | "both".
+     both 는 양쪽 탭에 모두 나타나므로 두 탭의 합은 전체보다 클 수 있다. */
+  function inTab(i, tab) {
+    var k = i.kind || "contract";
+    return k === "both" || k === tab;
+  }
+  function tally(list) {
+    var t = { crit: 0, high: 0, med: 0, all: list.length };
+    list.forEach(function (i) { if (t[i.sev] !== undefined) { t[i.sev]++; } });
+    return t;
+  }
+  function breakdown(list) {
+    var by = {};
+    list.filter(function (i) { return i.sev === "crit"; })
+        .forEach(function (i) { by[i.who] = (by[i.who] || 0) + 1; });
+    return Object.keys(by)
+      .sort(function (a, b) { return by[b] - by[a]; })
+      .map(function (w) { return esc(w.split(" · ")[0]) + " " + by[w]; })
+      .join(" · ") || "없음";
+  }
+
+  var contractIssues = D.issues.filter(function (i) { return inTab(i, "contract"); });
+  var slaIssues      = D.issues.filter(function (i) { return inTab(i, "sla"); });
+  var totals   = tally(D.issues);
+  var ctTotals = tally(contractIssues);
+  var slaTotals = tally(slaIssues);
 
   var openRedlines = 0, gapRedlines = 0;
   var gated = D.contracts.filter(function (c) {
@@ -82,11 +99,23 @@
     "<strong>서명 게이트 " + gated.length + "건 발동</strong> — " +
     gated.map(function (c) { return esc(c.name); }).join(" · ") +
     ". 절대선(T1) 미충족 상태로, 관철 전까지 서명 보류.");
-  put("gate-count", "T1 미충족 " + (openRedlines + gapRedlines) + "칸 · CRITICAL " + totals.crit + "건");
+  put("gate-count",
+    "계약 T1 미충족 " + (openRedlines + gapRedlines) + "칸 · " +
+    "SLA T1 강화 " + slaT1Up + "칸 · CRITICAL " + totals.crit + "건");
 
   /* ── 스탯 타일 ────────────────────────────────────── */
   var settled = D.contracts.filter(function (c) { return c.stageClass === "good"; });
-  put("tiles", [
+  var conceded = D.positions.rows.reduce(function (n, r) {
+    return n + r.v.filter(function (v) { return v === "give"; }).length;
+  }, 0);
+  var t1Conceded = D.positions.rows.filter(function (r) {
+    return r.tier === "T1" && r.v.indexOf("give") > -1;
+  }).length;
+  var covered = D.contracts.filter(function (c) {
+    return c.sla && Object.keys(c.sla).length;
+  }).length;
+
+  put("tiles-contract", [
     tile("진행 중 계약 검토",
          (D.contracts.length - settled.length), "건 / 총 " + D.contracts.length + "건",
          "good", settled.length + "건 체결 완료"),
@@ -94,11 +123,29 @@
          (openRedlines + gapRedlines), "칸",
          "crit", "요구 중 " + openRedlines + " · 미요구 " + gapRedlines),
     tile("미해결 CRITICAL",
-         totals.crit, "건",
-         "crit", critBreakdown),
-    tile("기준선 대비 SLA 강화",
+         ctTotals.crit, "건",
+         "crit", breakdown(contractIssues)),
+    tile("표준 포지션 양보",
+         conceded, "칸",
+         t1Conceded ? "crit" : "warn",
+         t1Conceded ? ("T1 항목 " + t1Conceded + "건 = 기준선 위반") : "전부 T2 · T3 범위 내")
+  ].join(""));
+
+  put("tiles-sla", [
+    tile("기준선 대비 강화",
          slaUp, "항목",
-         "serious", "이 중 T1 항목 " + slaT1Up + "개 = 즉시 게이트")
+         "serious", "우리에게 불리한 방향"),
+    tile("T1 SLA 게이트",
+         slaT1Up, "칸",
+         "crit", "T1 항목 강화 = 그 자체로 서명 보류"),
+    tile("미해결 CRITICAL",
+         slaTotals.crit, "건",
+         "crit", breakdown(slaIssues)),
+    tile("편차 기록된 고객사",
+         covered, "곳 / 총 " + D.contracts.length + "곳",
+         covered === D.contracts.length ? "good" : "warn",
+         covered === D.contracts.length ? "전 고객사 대조 완료"
+                                        : (D.contracts.length - covered) + "곳 미대조")
   ].join(""));
 
   function tile(label, value, unit, dotCls, foot) {
@@ -251,23 +298,8 @@
       '<td class="std-pos">' + esc(s.base) + "</td></tr>";
   }).join(""));
 
-  /* ── 이슈 목록 + 필터 ─────────────────────────────── */
+  /* ── 이슈 목록 + 필터 (탭마다 독립) ───────────────── */
   var SEV = { crit: ["crit", "Critical"], high: ["serious", "High"], med: ["warn", "Medium"] };
-  put("issues", D.issues.map(function (i) {
-    var s = SEV[i.sev];
-    return '<div class="issue" data-sev="' + esc(i.sev) + '">' +
-      '<span class="who">' + esc(i.who) + "</span><span>" +
-      '<span class="title">' + esc(i.t) + "</span>" +
-      '<span class="ask">' + esc(i.ask) + "</span></span>" +
-      '<span class="chip chip-' + (i.sev === "high" ? "high" : i.sev) + '">' +
-      '<span class="dot d-' + s[0] + '"></span>' + s[1] + "</span></div>";
-  }).join(""));
-
-  put("issue-filters",
-    fbtn("all", "전체", D.issues.length, true) +
-    fbtn("crit", "Critical", totals.crit, false, "crit") +
-    fbtn("high", "High", totals.high, false, "serious") +
-    fbtn("med", "Medium", totals.med, false, "warn"));
 
   function fbtn(key, label, count, on, dot) {
     return '<button type="button" class="fbtn" data-filter="' + key +
@@ -276,20 +308,79 @@
       esc(label) + ' <span class="ct">' + count + "</span></button>";
   }
 
-  var buttons = document.querySelectorAll("#issue-filters .fbtn");
-  var issues = document.querySelectorAll("#issues .issue");
-  var empty = el("issue-empty");
+  function mountIssues(suffix, list, t) {
+    put("issues-" + suffix, list.map(function (i) {
+      var s = SEV[i.sev];
+      return '<div class="issue" data-sev="' + esc(i.sev) + '">' +
+        '<span class="who">' + esc(i.who) + "</span><span>" +
+        '<span class="title">' + esc(i.t) +
+          (i.kind === "both" ? ' <span class="tier tier-T2">계약·SLA</span>' : "") + "</span>" +
+        '<span class="ask">' + esc(i.ask) + "</span></span>" +
+        '<span class="chip chip-' + (i.sev === "high" ? "high" : i.sev) + '">' +
+        '<span class="dot d-' + s[0] + '"></span>' + s[1] + "</span></div>";
+    }).join(""));
 
-  buttons.forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      buttons.forEach(function (b) { b.setAttribute("aria-pressed", String(b === btn)); });
-      var shown = 0;
-      issues.forEach(function (n) {
-        var match = btn.dataset.filter === "all" || n.dataset.sev === btn.dataset.filter;
-        n.classList.toggle("hide", !match);
-        if (match) { shown++; }
+    put("issue-filters-" + suffix,
+      fbtn("all", "전체", t.all, true) +
+      fbtn("crit", "Critical", t.crit, false, "crit") +
+      fbtn("high", "High", t.high, false, "serious") +
+      fbtn("med", "Medium", t.med, false, "warn"));
+
+    var buttons = document.querySelectorAll("#issue-filters-" + suffix + " .fbtn");
+    var nodes = document.querySelectorAll("#issues-" + suffix + " .issue");
+    var empty = el("issue-empty-" + suffix);
+
+    buttons.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        buttons.forEach(function (b) { b.setAttribute("aria-pressed", String(b === btn)); });
+        var shown = 0;
+        nodes.forEach(function (n) {
+          var match = btn.dataset.filter === "all" || n.dataset.sev === btn.dataset.filter;
+          n.classList.toggle("hide", !match);
+          if (match) { shown++; }
+        });
+        if (empty) { empty.hidden = shown > 0; }
       });
-      if (empty) { empty.hidden = shown > 0; }
+    });
+  }
+
+  mountIssues("contract", contractIssues, ctTotals);
+  mountIssues("sla", slaIssues, slaTotals);
+
+  /* ── 탭 ───────────────────────────────────────────── */
+  /* 배지는 서명을 막는 것만 센다 = T1 위반 칸수. 등급별 이슈 수는 탭 안에서 본다. */
+  put("tabct-contract", String(openRedlines + gapRedlines));
+  put("tabct-sla", String(slaT1Up));
+  var ctb = el("tabct-contract"), stb = el("tabct-sla");
+  if (ctb) { ctb.title = "T1 절대선 미충족 " + (openRedlines + gapRedlines) + "칸"; }
+  if (stb) { stb.title = "T1 SLA 항목이 기준선보다 강화된 " + slaT1Up + "칸"; }
+
+  var tabs = [].slice.call(document.querySelectorAll(".tab"));
+
+  function selectTab(id, focus) {
+    tabs.forEach(function (tb) {
+      var on = tb.id === id;
+      tb.setAttribute("aria-selected", String(on));
+      tb.tabIndex = on ? 0 : -1;
+      var panel = el(tb.getAttribute("aria-controls"));
+      if (panel) { panel.hidden = !on; }
+      if (on && focus) { tb.focus(); }
+    });
+    var key = id.replace("tab-", "");
+    if (history.replaceState) {
+      history.replaceState(null, "", key === "contract" ? location.pathname : "#sla");
+    }
+  }
+
+  tabs.forEach(function (tb, idx) {
+    tb.addEventListener("click", function () { selectTab(tb.id, false); });
+    tb.addEventListener("keydown", function (e) {
+      var step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+      if (!step) { return; }
+      e.preventDefault();
+      selectTab(tabs[(idx + step + tabs.length) % tabs.length].id, true);
     });
   });
+
+  if (location.hash === "#sla") { selectTab("tab-sla", false); }
 })();
