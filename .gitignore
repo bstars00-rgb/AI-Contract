@@ -26,3 +26,9 @@ desktop.ini
 .DS_Store
 .vscode/
 .idea/
+
+# ContractMinder 플레이북 = 협상 기준 (대외비)
+ContractMinder/
+
+# 부속합의서 초안 (실 계약 문안)
+부속합의서/
